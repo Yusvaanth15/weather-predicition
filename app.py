@@ -1,9 +1,11 @@
 import streamlit as st
 import joblib
 import numpy as np
+from pathlib import Path
 
 
 # Page Configuration
+
 
 st.set_page_config(
     page_title="Weather Prediction",
@@ -14,38 +16,47 @@ st.set_page_config(
 
 # Load Model Files
 
-model = joblib.load("weather_prediction_model.pkl")
-scaler = joblib.load("feature_scaler.pkl")
-label_encoder = joblib.load("label_encoder.pkl")
+
+BASE_DIR = Path(__file__).parent
+
+try:
+    model = joblib.load(BASE_DIR / "weather_prediction_model.pkl")
+    scaler = joblib.load(BASE_DIR / "feature_scaler.pkl")
+    label_encoder = joblib.load(BASE_DIR / "label_encoder.pkl")
+except Exception as e:
+    st.error(f"Error loading model files: {e}")
+    st.stop()
 
 
 # Title
 
+
 st.title("🌦️ Weather Prediction using Machine Learning")
-st.markdown("Predict weather conditions based on meteorological data.")
 
 st.divider()
 
 
 # Sidebar
 
+
 st.sidebar.header("Project Information")
 
-st.sidebar.write("""
+st.sidebar.markdown("""
 ### Technologies Used
 - Python
 - Streamlit
-- Scikit-learn
 - Pandas
 - NumPy
+- Scikit-learn
 - Joblib
 
 ### Machine Learning Model
-Random Forest Classifier
+**Random Forest Classifier**
 """)
 
 
-# Input Fields
+# Input Section
+
 
 st.subheader("Enter Weather Parameters")
 
@@ -86,6 +97,7 @@ st.divider()
 
 # Prediction
 
+
 if st.button("🔍 Predict Weather"):
 
     input_data = np.array([[precipitation, temp_max, temp_min, wind]])
@@ -96,17 +108,17 @@ if st.button("🔍 Predict Weather"):
 
     weather = label_encoder.inverse_transform(prediction)[0]
 
-    st.success(f"### Predicted Weather: **{weather.upper()}**")
+    st.success(f"### Predicted Weather: {weather.upper()}")
 
     if weather.lower() == "sun":
         st.balloons()
-        st.info("☀️ It is likely to be Sunny.")
+        st.info("☀️ Sunny weather is expected.")
 
     elif weather.lower() == "rain":
         st.info("🌧️ Rain is expected.")
 
     elif weather.lower() == "drizzle":
-        st.info("🌦️ Light drizzle is expected.")
+        st.info("🌦️ Drizzle is expected.")
 
     elif weather.lower() == "fog":
         st.info("🌫️ Foggy weather is expected.")
@@ -114,19 +126,18 @@ if st.button("🔍 Predict Weather"):
     elif weather.lower() == "snow":
         st.info("❄️ Snowfall is expected.")
 
-st.divider()
-
 
 # Footer
 
-st.markdown(
-    """
----
+
+st.divider()
+
+st.markdown("""
 ### 👨‍💻 Developed By
+
 **Yusvaanth A S**
 
 **Weather Prediction using Machine Learning**
 
 Built with ❤️ using Streamlit
-"""
-)
+""")
